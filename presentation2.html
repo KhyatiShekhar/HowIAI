@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How I AI — Two designer workflows</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0f0f0f;
+    --ink: #16151a;
+    --white: #ffffff;
+    --off-white: #f7f6f3;
+    --gray-50: #faf9f6;
+    --gray-100: #f0efe9;
+    --gray-200: #e4e2da;
+    --gray-300: #d6d3c8;
+    --gray-400: #a8a69e;
+    --gray-500: #8a887f;
+    --gray-600: #6b6960;
+    --gray-700: #4a4944;
+    --gray-800: #2a2925;
+    --accent: #5b4cf5;
+    --accent-light: #ede9ff;
+    --accent-mid: #a99df8;
+    --accent-deep: #3a2dc4;
+    --teal: #0f9e7b;
+    --teal-light: #e0f5ef;
+    --teal-mid: #4dc8a8;
+    --amber: #c47c1a;
+    --amber-light: #fef3e0;
+    --coral: #d4472a;
+    --coral-light: #fdf0ed;
+    --pink: #d63384;
+    --pink-light: #fce8f1;
+    --slide-w: 1080px;
+    --slide-h: 620px;
+  }
+
+  body {
+    background: #131210;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+    color: #ddd;
+  }
+
+  .deck-header {
+    width: var(--slide-w);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    color: #888;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .deck-title { color: #ddd; font-weight: 500; font-size: 13px; letter-spacing: 0; text-transform: none; display:flex; align-items:center; gap:10px; }
+
+  .slides-container { width: var(--slide-w); position: relative; }
+
+  .slide {
+    display: none;
+    width: var(--slide-w);
+    min-height: var(--slide-h);
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+  .slide.active { display: flex; flex-direction: column; }
+
+  /* NAV */
+  .nav { width: var(--slide-w); display: flex; align-items: center; justify-content: space-between; margin-top: 24px; }
+  .nav-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #ccc;
+    padding: 10px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.14); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+  .slide-counter { font-size: 13px; color: #666; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; gap: 6px; align-items: center; }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot.active { background: var(--accent-mid); width: 22px; border-radius: 3px; }
+  .dot.workflow-2.active { background: var(--teal-mid); }
+
+  /* SHARED TEXT */
+  .slide-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--gray-400);
+    font-weight: 600;
+  }
+  .slide-h1 {
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  .slide-h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .slide-sub {
+    font-size: 14px;
+    color: var(--gray-600);
+    line-height: 1.6;
+    max-width: 720px;
+  }
+
+  /* Workflow chips used on multiple slides */
+  .wf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .wf-chip.w1 { background: var(--accent-light); color: var(--accent); }
+  .wf-chip.w2 { background: var(--teal-light); color: var(--teal); }
+  .wf-chip .wf-num {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+  }
+  .wf-chip.w1 .wf-num { background: var(--accent); }
+  .wf-chip.w2 .wf-num { background: var(--teal); }
+
+  /* ─────────── SLIDE 1 — TITLE ─────────── */
+  .s1 {
+    background: linear-gradient(135deg, #0f0e14 0%, #1c1a28 50%, #2a1f4a 100%);
+    color: var(--white);
+    padding: 64px 72px;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .s1::before {
+    content: "";
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(91,76,245,0.4) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .s1::after {
+    content: "";
+    position: absolute;
+    bottom: -30%; left: -10%;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(77,200,168,0.16) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .s1-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    font-weight: 600;
+    display: flex; align-items: center; gap: 12px;
+    z-index: 2;
+    position: relative;
+  }
+  .s1-content { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; z-index:2; position:relative; }
+  .s1-title {
+    font-size: 70px;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .s1-title em { font-style: normal; color: var(--accent-mid); }
+  .s1-title .teal { color: var(--teal-mid); }
+  .s1-subtitle {
+    font-size: 19px;
+    color: #b8b6c4;
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 620px;
+  }
+  .s1-meta { display: flex; align-items: center; gap: 24px; z-index: 2; position: relative; flex-wrap: wrap;}
+  .s1-person { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent) 0%, #c8aaff 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: white;
+    box-shadow: 0 4px 16px rgba(91,76,245,0.4);
+  }
+  .s1-name { font-size: 14px; font-weight: 600; }
+  .s1-role { font-size: 12px; color: #888; margin-top: 2px; }
+  .tag {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .tag-purple { background: rgba(91,76,245,0.18); color: var(--accent-mid); border: 1px solid rgba(169,157,248,0.25); }
+  .tag-teal { background: rgba(15,158,123,0.18); color: var(--teal-mid); border: 1px solid rgba(77,200,168,0.3); }
+
+  /* ─────────── SLIDE 2 — OVERVIEW (the two workflows) ─────────── */
+  .s2 {
+    background: var(--off-white);
+    padding: 56px 72px;
+    gap: 30px;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    flex: 1;
+    align-items: stretch;
+  }
+  .overview-card {
+    border-radius: 16px;
+    padding: 26px 28px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .overview-card.w1 {
+    background: linear-gradient(165deg, #f0ecff 0%, #ffffff 70%);
+    border: 1px solid rgba(91,76,245,0.18);
+  }
+  .overview-card.w2 {
+    background: linear-gradient(165deg, #e5f5ee 0%, #ffffff 70%);
+    border: 1px solid rgba(15,158,123,0.18);
+  }
+  .ov-number {
+    position: absolute;
+    top: 18px; right: 24px;
+    font-size: 88px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    opacity: 0.12;
+  }
+  .overview-card.w1 .ov-number { color: var(--accent); }
+  .overview-card.w2 .ov-number { color: var(--teal); }
+
+  .ov-title { font-size: 22px; font-weight: 700; color: var(--black); letter-spacing: -0.015em; line-height: 1.2; max-width: 380px; }
+  .ov-tagline {
+    font-size: 12.5px;
+    color: var(--gray-600);
+    line-height: 1.55;
+  }
+  .ov-flow {
+    background: rgba(255,255,255,0.6);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--gray-700);
+    font-weight: 600;
+    flex-wrap: wrap;
+  }
+  .ov-flow .ov-pill {
+    background: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--gray-200);
+  }
+  .overview-card.w1 .ov-flow .ov-pill { border-color: rgba(91,76,245,0.18); }
+  .overview-card.w2 .ov-flow .ov-pill { border-color: rgba(15,158,123,0.18); }
+  .ov-flow .ov-arrow { color: var(--gray-400); }
+
+  .ov-when {
+    font-size: 11.5px;
+    color: var(--gray-700);
+    line-height: 1.55;
+    padding-top: 4px;
+    border-top: 1px dashed var(--gray-300);
+    margin-top: 4px;
+  }
+  .ov-when strong { color: var(--black); font-weight: 600; display:block; margin-bottom: 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); }
+
+  /* ─────────── SLIDE 3 — WORKFLOW 1 INTRO ─────────── */
+  .s3 {
+    background: linear-gradient(160deg, #0f0e14 0%, #1c1a28 100%);
+    color: white;
+    padding: 56px 72px;
+    gap: 24px;
+  }
+  .s3 .slide-label { color: #777; }
+  .w1-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    gap: 40px;
+    align-items: center;
+  }
+  .w1-hero-left { display: flex; flex-direction: column; gap: 16px; }
+  .w1-hero-h1 {
+    font-size: 44px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.03em;
+    line-height: 1.0;
+  }
+  .w1-hero-h1 em { font-style: normal; color: var(--accent-mid); }
+  .w1-hero-sub {
+    font-size: 15px;
+    color: #aaa;
+    line-height: 1.55;
+    max-width: 460px;
+  }
+  .w1-hero-pillrow { display: flex; gap: 8px; margin-top: 4px; }
+  .w1-pill {
+    background: rgba(91,76,245,0.15);
+    border: 1px solid rgba(169,157,248,0.3);
+    color: var(--accent-mid);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .w1-flow-stack {
+    display: flex; flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .w1-flow-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    transition: background 0.2s;
+  }
+  .w1-flow-card.active {
+    background: rgba(91,76,245,0.12);
+    border-color: rgba(169,157,248,0.35);
+  }
+  .w1-flow-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    background: rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+  .w1-flow-card.active .w1-flow-icon { background: var(--accent); }
+  .w1-flow-body { display: flex; flex-direction: column; gap: 2px; }
+  .w1-flow-label { font-size: 13px; font-weight: 600; color: white; }
+  .w1-flow-sub { font-size: 11.5px; color: #888; line-height: 1.45; }
+  .w1-flow-link {
+    width: 1px; height: 12px;
+    background: rgba(255,255,255,0.12);
+    margin-left: 35px;
+  }
+
+  /* ─────────── SLIDE 4 — WORKFLOW 1 WHY/WIN ─────────── */
+  .s5 {
+    background: var(--white);
+    padding: 56px 72px;
+    gap: 24px;
+  }
+  .w1-why-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .why-card {
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+    border: 1px solid var(--gray-200);
+    background: var(--off-white);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .why-num {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+  }
+  .why-title { font-size: 15px; font-weight: 700; color: var(--black); }
+  .why-desc { font-size: 12.5px; color: var(--gray-600); line-height: 1.55; }
+
+  .w1-quote-row {
+    background: linear-gradient(90deg, var(--accent-light) 0%, rgba(237,233,255,0.4) 100%);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-top: 14px;
+  }
+  .quote-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  .quote-text strong { background: rgba(91,76,245,0.15); padding: 1px 6px; border-radius: 4px; color: var(--accent-deep); font-weight: 600; }
+  .quote-attr {
+    font-size: 11px;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* ─────────── SLIDE 6 — WORKFLOW 2 INTRO ─────────── */
+  .s6 {
+    background: linear-gradient(160deg, #08221c 0%, #0e3530 100%);
+    color: white;
+    padding: 56px 72px;
+    gap: 24px;
+  }
+  .s6 .slide-label { color: #6a8c80; }
+  .w2-hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    gap: 40px;
+    align-items: center;
+  }
+  .w2-hero-left { display: flex; flex-direction: column; gap: 18px; }
+  .w2-hero-h1 {
+    font-size: 44px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.03em;
+    line-height: 1.0;
+  }
+  .w2-hero-h1 em { font-style: normal; color: var(--teal-mid); }
+  .w2-hero-sub {
+    font-size: 15px;
+    color: #9bb7ad;
+    line-height: 1.55;
+    max-width: 460px;
+  }
+  .w2-pill {
+    background: rgba(15,158,123,0.15);
+    border: 1px solid rgba(77,200,168,0.3);
+    color: var(--teal-mid);
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .terminal {
+    background: #0a1814;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #1f3d34;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  }
+  .term-bar {
+    background: #11241e;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-bottom: 1px solid #1f3d34;
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .td-r { background: #ff5f57; } .td-y { background: #febc2e; } .td-g { background: #28c840; }
+  .term-title { margin-left: 10px; font-size: 11px; color: #6a8c80; font-family: -apple-system, sans-serif; }
+  .term-body {
+    padding: 16px 18px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #c4ddd2;
+  }
+  .term-prompt { color: var(--teal-mid); }
+  .term-arrow { color: #6a8c80; }
+  .term-cmd { color: #f4d77c; }
+  .term-out { color: #6a8c80; }
+  .term-success { color: var(--teal-mid); }
+  .term-cursor { display: inline-block; width: 8px; height: 14px; background: var(--teal-mid); vertical-align: middle; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ─────────── SLIDE 7 — WORKFLOW 2 DEEP DIVE (codebase exploration) ─────────── */
+  .s7 {
+    background: linear-gradient(160deg, #08221c 0%, #0e3530 100%);
+    color: white;
+    padding: 56px 72px;
+    gap: 24px;
+  }
+  .s7 .slide-label { color: #6a8c80; }
+  .s7 .slide-h1 { color: white; }
+  .iris-layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1fr;
+    gap: 24px;
+    flex: 1;
+  }
+  .iris-tree {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 18px 20px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.85;
+    color: #c4ddd2;
+  }
+  .iris-tree-head { display: flex; align-items:center; gap:6px; margin-bottom: 10px; font-family: -apple-system, sans-serif; font-size: 11px; color: #6a8c80; text-transform: uppercase; letter-spacing: 0.1em; }
+  .iris-tree-head::before { content: "📁"; }
+  .tree-folder { color: #88b8ff; }
+  .tree-file { color: #c4ddd2; }
+  .tree-found { background: rgba(77,200,168,0.18); padding: 1px 6px; border-radius: 3px; color: var(--teal-mid); font-weight: 500; }
+  .tree-comment { color: #587068; font-style: italic; }
+
+  .iris-right { display: flex; flex-direction: column; gap: 12px; }
+  .iris-question {
+    background: rgba(77,200,168,0.1);
+    border: 1px solid rgba(77,200,168,0.25);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    color: #c4ddd2;
+    line-height: 1.5;
+  }
+  .iris-question::before { content: "You"; color: var(--teal-mid); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 4px; }
+  .iris-answer {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: #9bb7ad;
+    line-height: 1.6;
+  }
+  .iris-answer::before { content: "Cursor"; color: var(--accent-mid); font-weight: 700; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; display: block; margin-bottom: 4px; }
+  .iris-answer strong { color: white; font-weight: 600; }
+  .iris-answer code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; font-family: "SF Mono", monospace; font-size: 11.5px; color: #f4d77c; }
+
+  /* ─────────── SLIDE 8 — WORKFLOW 2 OUTPUT (SCREENSHOTS) ─────────── */
+  .s8 {
+    background: var(--ink);
+    color: white;
+    padding: 0;
+    flex-direction: column;
+  }
+  .s8-top {
+    padding: 40px 56px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .s8-top .slide-label { color: #666; }
+  .s8-title {
+    font-size: 30px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .s8-title em { font-style: normal; color: var(--teal-mid); }
+  .s8-sub { font-size: 13px; color: #888; max-width: 760px; line-height: 1.55; }
+
+  .s8-screenshots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    flex: 1;
+    padding: 6px 40px 36px;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .ss-wrap {
+    display: flex; flex-direction: column;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #2a2a2a;
+    background: #1a1a1a;
+  }
+  .ss-bar {
+    background: #131313;
+    padding: 8px 14px;
+    font-size: 11px;
+    color: #888;
+    border-bottom: 1px solid #2a2a2a;
+    display: flex; align-items: center; gap: 6px;
+    font-weight: 500;
+  }
+  .ss-bar .ss-mode {
+    margin-left: auto;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .ss-mode-dark { color: var(--accent-mid); }
+  .ss-mode-light { color: #e0a857; }
+  .ss-img { width: 100%; display: block; }
+  .ss-callout {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(77,200,168,0.12);
+    border: 1px solid rgba(77,200,168,0.25);
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: #c4ddd2;
+    line-height: 1.5;
+  }
+  .ss-callout strong { color: white; font-weight: 600; }
+
+  /* ─────────── SLIDE — THANKS ─────────── */
+  .s-thanks {
+    background: linear-gradient(135deg, #0f0e14 0%, #1c1a28 50%, #2a1f4a 100%);
+    color: white;
+    padding: 80px 72px;
+    position: relative;
+    overflow: hidden;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .s-thanks::before {
+    content: "";
+    position: absolute;
+    top: -40%; right: -20%;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(91,76,245,0.35) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .s-thanks::after {
+    content: "";
+    position: absolute;
+    bottom: -40%; left: -20%;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(77,200,168,0.22) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .thanks-content {
+    z-index: 2;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .thanks-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-mid);
+    font-weight: 600;
+  }
+  .thanks-title {
+    font-size: 140px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    background: linear-gradient(120deg, var(--accent-mid) 0%, #ffffff 50%, var(--teal-mid) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .thanks-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 8px;
+  }
+  .thanks-name { font-size: 14px; color: #ddd; font-weight: 600; text-align: left; }
+  .thanks-email { font-size: 12px; color: #777; margin-top: 2px; text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="deck-header">
+  <span class="deck-title">How I AI · Two designer workflows</span>
+  <span>Cohesity · How I AI Showcase 2026</span>
+</div>
+
+<div class="slides-container">
+
+  <!-- ─────────── SLIDE 1 — TITLE ─────────── -->
+  <div class="slide s1 active" id="slide-1">
+    <div class="s1-eyebrow">
+      <span>How I AI · Showcase 2026</span>
+    </div>
+    <div class="s1-content">
+      <div class="s1-title">Two ways I use <em>AI</em><br>as a <span class="teal">designer.</span></div>
+      <div class="s1-subtitle">One is for going from 0→1 fast on a JIRA ticket — straight from a Figma CSS snippet. The other is for ideating inside the actual product, with the Iris&nbsp;UI repo running locally on my machine.</div>
+    </div>
+    <div class="s1-meta">
+      <div class="s1-person">
+        <div class="avatar">KS</div>
+        <div>
+          <div class="s1-name">Khyati Shekhar</div>
+          <div class="s1-role">Designer · Cohesity</div>
+        </div>
+      </div>
+      <div class="tag tag-purple">Workflow 1 · Figma CSS → Claude/Cursor</div>
+      <div class="tag tag-teal">Workflow 2 · Iris UI local</div>
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE 2 — OVERVIEW: TWO WORKFLOWS ─────────── -->
+  <div class="slide s2" id="slide-2">
+    <div class="slide-label">The setup</div>
+    <div class="slide-h1">Two workflows. <em style="font-style:normal;color:var(--gray-500);">Two different jobs.</em></div>
+    <div class="slide-sub">They're not the same thing. One lives in Figma + a chat window; the other lives in a code editor + a local server. I reach for each one at a different point in the design process.</div>
+    <div class="overview-grid">
+
+      <div class="overview-card w1">
+        <div class="ov-number">01</div>
+        <span class="wf-chip w1"><span class="wf-num">1</span> Workflow 1</span>
+        <div class="ov-title">Figma CSS → Claude/Cursor for fast 0→1 visualisation.</div>
+        <div class="ov-tagline">When a JIRA ticket lands and I need to <em>see</em> the change — not just read it — I copy CSS straight out of Figma and paste it into Claude or Cursor. AI renders variants of what the change could look like, so I'm not starting from a blank canvas.</div>
+        <div class="ov-flow">
+          <span class="ov-pill">JIRA ticket</span>
+          <span class="ov-arrow">→</span>
+          <span class="ov-pill">Figma CSS</span>
+          <span class="ov-arrow">→</span>
+          <span class="ov-pill">Claude / Cursor</span>
+          <span class="ov-arrow">→</span>
+          <span class="ov-pill" style="background:var(--accent);color:white;border-color:var(--accent);">Visual variants</span>
+        </div>
+        <div class="ov-when"><strong>I reach for it when…</strong>I need to go from idea to "I can see it" in minutes — without opening Figma plugins, libraries, or duplicating frames.</div>
+      </div>
+
+      <div class="overview-card w2">
+        <div class="ov-number">02</div>
+        <span class="wf-chip w2"><span class="wf-num">2</span> Workflow 2</span>
+        <div class="ov-title">Iris UI running locally for ideating in the real codebase.</div>
+        <div class="ov-tagline">I recently got the Iris UI repo running on my laptop. With Cursor on top of it, I can ideate using <em>real</em> components, <em>real</em> tokens, in <em>real</em> light + dark — and see the result live at <code style="background:rgba(0,0,0,0.05);padding:1px 5px;border-radius:3px;">localhost:4200</code>.</div>
+        <div class="ov-flow">
+          <span class="ov-pill">Iris UI repo</span>
+          <span class="ov-arrow">→</span>
+          <span class="ov-pill">Cursor</span>
+          <span class="ov-arrow">→</span>
+          <span class="ov-pill">localhost:4200</span>
+          <span class="ov-arrow">→</span>
+          <span class="ov-pill" style="background:var(--teal);color:white;border-color:var(--teal);">Live exploration</span>
+        </div>
+        <div class="ov-when"><strong>I reach for it when…</strong>I need the design to actually feel like Cohesity — not a sketch beside Cohesity. When system fidelity matters.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE 3 — WORKFLOW 1 INTRO ─────────── -->
+  <div class="slide s3" id="slide-3">
+    <div class="slide-label" style="display:flex;align-items:center;gap:10px;"><span class="wf-chip w1" style="background:rgba(91,76,245,0.18);color:var(--accent-mid);border:1px solid rgba(169,157,248,0.3);"><span class="wf-num">1</span> Workflow 1</span> Figma CSS → Claude/Cursor</div>
+    <div class="w1-hero">
+      <div class="w1-hero-left">
+        <div class="w1-hero-h1">Paste the CSS.<br><em>See</em> the ticket.</div>
+        <div class="w1-hero-sub">A JIRA ticket is a wall of words. By the time I'm done reading it I've already lost 20 minutes I can't get back. This workflow takes me from that wall of words to a visual artefact I can react to — in under 5 minutes.</div>
+        <div class="w1-hero-pillrow">
+          <span class="w1-pill">Best for 0→1</span>
+          <span class="w1-pill">No Figma duplication</span>
+          <span class="w1-pill">3 variants in minutes</span>
+        </div>
+      </div>
+      <div class="w1-flow-stack">
+        <div class="w1-flow-card">
+          <div class="w1-flow-icon">🎫</div>
+          <div class="w1-flow-body">
+            <div class="w1-flow-label">1 · Read the JIRA ticket</div>
+            <div class="w1-flow-sub">Identify the component the change is about.</div>
+          </div>
+        </div>
+        <div class="w1-flow-link"></div>
+        <div class="w1-flow-card">
+          <div class="w1-flow-icon">📋</div>
+          <div class="w1-flow-body">
+            <div class="w1-flow-label">2 · Copy CSS from Figma</div>
+            <div class="w1-flow-sub">Right-click → Copy as CSS on the relevant frame.</div>
+          </div>
+        </div>
+        <div class="w1-flow-link"></div>
+        <div class="w1-flow-card active">
+          <div class="w1-flow-icon">✨</div>
+          <div class="w1-flow-body">
+            <div class="w1-flow-label">3 · Paste into Claude or Cursor</div>
+            <div class="w1-flow-sub">Add the ticket context + "show me 3 directions for this change".</div>
+          </div>
+        </div>
+        <div class="w1-flow-link"></div>
+        <div class="w1-flow-card">
+          <div class="w1-flow-icon">👀</div>
+          <div class="w1-flow-body">
+            <div class="w1-flow-label">4 · See it rendered live</div>
+            <div class="w1-flow-sub">AI returns HTML/CSS I can preview right in the chat.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE 4 — WORKFLOW 1 WHY/WIN ─────────── -->
+  <div class="slide s5" id="slide-5">
+    <div class="slide-label" style="display:flex;align-items:center;gap:10px;"><span class="wf-chip w1"><span class="wf-num">1</span> Workflow 1 · the win</span></div>
+    <div class="slide-h1" style="font-size:32px;">Why this is my favourite <em style="font-style:normal;color:var(--accent);">0→1 move.</em></div>
+    <div class="slide-sub">It's stupid simple — and that's the point. Figma already <em>has</em> the CSS. Claude and Cursor can already <em>render</em> CSS. I just connect the two with copy-paste. No plugin, no setup, no waiting on engineering.</div>
+
+    <div class="w1-why-grid">
+      <div class="why-card">
+        <div class="why-num">~5 min</div>
+        <div class="why-title">From ticket to "I can see it"</div>
+        <div class="why-desc">The whole loop — read, copy, paste, view — fits inside a standup. I never go into a meeting empty-handed anymore.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-num">3 variants</div>
+        <div class="why-title">Per JIRA ticket, by default</div>
+        <div class="why-desc">Asking for a single mock is a waste. I always ask for three directions so the team has something to react against, not just react to.</div>
+      </div>
+      <div class="why-card">
+        <div class="why-num">0 setup</div>
+        <div class="why-title">No Figma plugin, no library wiring</div>
+        <div class="why-desc">The CSS that Figma gives me is already my "source". Claude/Cursor render it as-is. Zero glue code, zero new tools to learn.</div>
+      </div>
+    </div>
+
+    <div class="w1-quote-row">
+      <div class="quote-text">"The trick is that Figma <strong>already speaks CSS</strong>, and Claude <strong>already speaks CSS</strong>. I just stop being the bottleneck in the middle."</div>
+      <div class="quote-attr">How I think about it</div>
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE 6 — WORKFLOW 2 INTRO ─────────── -->
+  <div class="slide s6" id="slide-6">
+    <div class="slide-label" style="display:flex;align-items:center;gap:10px;"><span class="wf-chip w2" style="background:rgba(77,200,168,0.18);color:var(--teal-mid);border:1px solid rgba(77,200,168,0.3);"><span class="wf-num">2</span> Workflow 2</span> Iris UI · local</div>
+    <div class="w2-hero">
+      <div class="w2-hero-left">
+        <div class="w2-hero-h1">I have Iris&nbsp;UI<br>running <em>locally.</em></div>
+        <div class="w2-hero-sub">A separate workflow — and a recent unlock. With the Iris UI repo on my laptop, Cursor can read the real components, and localhost:4200 shows me the real product.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="w2-pill">Best for system fidelity</span>
+          <span class="w2-pill">Light + dark for free</span>
+          <span class="w2-pill">Real product context</span>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="term-bar">
+          <div class="term-dot td-r"></div><div class="term-dot td-y"></div><div class="term-dot td-g"></div>
+          <div class="term-title">iris-ui — zsh — 80×24</div>
+        </div>
+        <div class="term-body">
+          <div><span class="term-prompt">khyati</span> <span class="term-arrow">~/dev</span> $ <span class="term-cmd">git clone</span> cohesity/iris-ui</div>
+          <div><span class="term-out">Cloning into 'iris-ui'...</span></div>
+          <div><span class="term-success">✓ done</span></div>
+          <div>&nbsp;</div>
+          <div><span class="term-prompt">khyati</span> <span class="term-arrow">~/dev/iris-ui</span> $ <span class="term-cmd">npm i &amp;&amp; npm start</span></div>
+          <div><span class="term-out">› Building Angular workspace...</span></div>
+          <div><span class="term-success">✓ Compiled · localhost:4200</span></div>
+          <div>&nbsp;</div>
+          <div><span class="term-prompt">khyati</span> <span class="term-arrow">~/dev/iris-ui</span> $ <span class="term-cmd">cursor .</span></div>
+          <div><span class="term-success">✓ Indexed · ready</span><span class="term-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE 7 — WORKFLOW 2 DEEP DIVE ─────────── -->
+  <div class="slide s7" id="slide-7">
+    <div class="slide-label" style="display:flex;align-items:center;gap:10px;"><span class="wf-chip w2"><span class="wf-num">2</span> Workflow 2 · in practice</span></div>
+    <div class="slide-h1" style="font-size:32px;">Cursor walks me through the codebase<br>like a guide who actually <em style="font-style:normal;color:var(--teal-mid);">wrote it.</em></div>
+    <div class="iris-layout">
+      <div class="iris-tree">
+        <div class="iris-tree-head">iris-ui / src / app</div>
+        <div><span class="tree-folder">📁 modules/</span></div>
+        <div>&nbsp;&nbsp;<span class="tree-folder">📁 data-protection/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-folder">📁 recoveries/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">📄 recoveries-list.component.ts</span> <span class="tree-found">target</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">📄 recoveries-list.component.html</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">📄 recoveries-list.component.scss</span></div>
+        <div>&nbsp;&nbsp;<span class="tree-folder">📁 shared/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-folder">📁 insight-card/</span> <span class="tree-found">reuse</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-folder">📁 status-icon/</span> <span class="tree-found">reuse</span></div>
+        <div>&nbsp;&nbsp;<span class="tree-folder">📁 tokens/</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">📄 _colors.scss</span> <span class="tree-comment">// light + dark</span></div>
+        <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="tree-file">📄 _spacing.scss</span></div>
+      </div>
+      <div class="iris-right">
+        <div class="iris-question">Where in Iris UI does the Recoveries page live, and is there an existing component pattern close to what this ticket needs?</div>
+        <div class="iris-answer">The page is rendered in <code>recoveries-list.component.html</code>. The closest pattern to the request is <strong>InsightCard</strong> (already used in Protection &gt; Anomalies). It supports collapsible state, themed tokens, and the icon variants you'll need.</div>
+        <div class="iris-answer">All colours reference <code>--iris-color-*</code> tokens — so if you compose with existing primitives, <strong>light/dark comes along for free.</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE 8 — WORKFLOW 2 OUTPUT (SCREENSHOTS) ─────────── -->
+  <div class="slide s8" id="slide-8">
+    <div class="s8-top">
+      <div class="slide-label" style="display:flex;align-items:center;gap:10px;color:#666;"><span class="wf-chip w2"><span class="wf-num">2</span> Workflow 2 · the output</span></div>
+      <div class="s8-title">AI Recovery Insights — live in Iris&nbsp;UI, <em>both themes.</em></div>
+      <div class="s8-sub">Real renders from <strong style="color:#bbb">localhost:4200</strong> after Cursor and I composed the new surface using existing Iris UI primitives. No new tokens. No detached Figma. Theme switching for free.</div>
+    </div>
+    <div class="s8-screenshots">
+      <div>
+        <div class="ss-wrap">
+          <div class="ss-bar">
+            <div style="width:8px;height:8px;border-radius:50%;background:#ff5f57;"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#febc2e;"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#28c840;"></div>
+            <span style="margin-left:6px;">localhost:4200 · /recovery/list</span>
+            <span class="ss-mode ss-mode-dark">Dark mode</span>
+          </div>
+          <img src="image (3).png" alt="AI Recovery Insights component in dark mode" class="ss-img" />
+        </div>
+        <div class="ss-callout"><strong>Anomalies + wins, surfaced.</strong> The InsightCard reuses Iris UI's existing severity icons (success, warning, error, info) so admins read the same visual grammar already in the product.</div>
+      </div>
+      <div>
+        <div class="ss-wrap">
+          <div class="ss-bar">
+            <div style="width:8px;height:8px;border-radius:50%;background:#ff5f57;"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#febc2e;"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:#28c840;"></div>
+            <span style="margin-left:6px;">localhost:4200 · /recovery/list</span>
+            <span class="ss-mode ss-mode-light">Light mode</span>
+          </div>
+          <img src="image (4).png" alt="AI Recovery Insights component in light mode" class="ss-img" />
+        </div>
+        <div class="ss-callout"><strong>Theme parity, by default.</strong> Because the component uses <code style="background:rgba(255,255,255,0.08);padding:1px 4px;border-radius:3px;color:#f4d77c;">--iris-color-*</code> tokens, light mode came along automatically — no extra design pass.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── SLIDE — THANKS ─────────── -->
+  <div class="slide s-thanks" id="slide-thanks">
+    <div class="thanks-content">
+      <div class="thanks-eyebrow">How I AI · Showcase 2026</div>
+      <div class="thanks-title">Thanks.</div>
+      <div class="thanks-author">
+        <div class="avatar" style="width:38px;height:38px;font-size:13px;">KS</div>
+        <div>
+          <div class="thanks-name">Khyati Shekhar</div>
+          <div class="thanks-email">khyati.shekhar@cohesity.com</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prevBtn">← Previous</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dots');
+  let current = 0;
+
+  // Slide groupings to colour-code the dots:
+  // 0: intro · purple
+  // 1: overview · purple
+  // 2-3: workflow 1 · purple
+  // 4-6: workflow 2 · teal (ends on the screenshots)
+  const w2Indices = new Set([4, 5, 6]);
+
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '') + (w2Indices.has(i) ? ' workflow-2' : '');
+    d.addEventListener('click', () => go(i));
+    dotsWrap.appendChild(d);
+  }
+  const dots = document.querySelectorAll('.dot');
+
+  function go(i) {
+    if (i < 0 || i >= total) return;
+    slides[current].classList.remove('active');
+    dots[current].classList.remove('active');
+    current = i;
+    slides[current].classList.add('active');
+    dots[current].classList.add('active');
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+  }
+
+  prevBtn.addEventListener('click', () => go(current - 1));
+  nextBtn.addEventListener('click', () => go(current + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') go(current - 1);
+    if (e.key === 'ArrowRight') go(current + 1);
+  });
+
+  go(0);
+</script>
+
+</body>
+</html>
